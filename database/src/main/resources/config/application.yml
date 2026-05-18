@@ -12,6 +12,12 @@ spring:
     username: root
     password: "0731"
     driver-class-name: org.mariadb.jdbc.Driver
+    hikari:
+      maximum-pool-size: 50
+      minimum-idle: 10
+      connection-timeout: 3000
+      idle-timeout: 30000
+      max-lifetime: 60000
 #Spring cache redis setting
   cache:
     type: redis
@@ -20,6 +26,38 @@ spring:
     host: localhost
     port: 6379
     password:
+#Kafka high-frequency trading configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        linger.ms: 5
+        batch.size: 32768
+    consumer:
+      group-id: trading-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      max-poll-records: 500
+      properties:
+        spring.json.trusted.packages: "com.oscar.database.dto.event"
+    listener:
+      concurrency: 3
+      ack-mode: manual_immediate
+trading:
+  kafka:
+    topics:
+      order-placed: order-placed-events
+      order-processed: order-processed-events
+      inventory-update: inventory-update-events
+    partition-count: 3
+    replication-factor: 1
 #OpenAPI swagger setting
 springdoc:
   swagger-ui:
